@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.bainamigo.texteditor"
+    android:versionCode="6"
+    android:versionName="1.2">
+
+    <uses-sdk android:minSdkVersion="29"
+        android:targetSdkVersion="34" />
+
+    <!-- Door 1: a plain text editor for coding. No permissions:
+         files arrive and leave through the system picker, and
+         the text on the screen is the file, byte for byte. -->
+    <application
+        android:name=".App"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="TextEditor"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- "Open with" from a file manager's long-press:
+                 the manager hands over a content/file URI with
+                 whatever type it resolved. Code files resolve
+                 past text/* surprisingly often (.sh lands as
+                 application/x-sh, unknown extensions fall to
+                 octet-stream), so those stand here too. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/x-sh" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="application/javascript" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

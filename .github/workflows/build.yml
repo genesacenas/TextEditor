@@ -1,0 +1,66 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed only for publishing a release on tags
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install build-tools and platform (SDK is preinstalled on the runner)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM=$(command -v sdkmanager)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Locate project and check files
+        id: proj
+        run: |
+          echo "Files in repo:"; find . -not -path './.git/*' -type f | sort | head -80
+          M=$(find . -maxdepth 3 -name AndroidManifest.xml -not -path './.git/*' | head -n1)
+          [ -n "$M" ] || { echo "::error::AndroidManifest.xml not found in the repo"; exit 1; }
+          DIR=$(dirname "$M")
+          for need in build.sh res src; do
+            [ -e "$DIR/$need" ] || { echo "::error::'$need' is missing next to AndroidManifest.xml ($DIR). Upload the whole project folder."; exit 1; }
+          done
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Project folder: $DIR"
+
+      - name: Build APK (no Gradle)
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          # Pin to the stable SDK we installed (the runner also has a beta platform)
+          sed -i 's|^BT=.*|BT="$SDK/build-tools/34.0.0"|' build.sh
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TextEditor-apk
+          path: ${{ steps.proj.outputs.dir }}/texteditor.apk
+          if-no-files-found: error
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.proj.outputs.dir }}/texteditor.apk
