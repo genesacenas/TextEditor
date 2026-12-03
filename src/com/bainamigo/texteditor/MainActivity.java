@@ -18,6 +18,7 @@ import android.text.style.BackgroundColorSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.text.InputType;
+import android.text.Layout;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -189,7 +190,32 @@ public class MainActivity extends Activity {
 
         HorizontalScrollView hsv = new HorizontalScrollView(this);
         hsv.addView(codeRow);
-        root.addView(hsv, new LinearLayout.LayoutParams(
+
+        // The navigation rail: the keyboard's travel keys,
+        // standing at the right edge where the thumb works.
+        // The buttons never take focus, so the keyboard stays
+        // up and typing continues from wherever they land.
+        LinearLayout midRow = new LinearLayout(this);
+        midRow.setOrientation(LinearLayout.HORIZONTAL);
+        midRow.addView(hsv, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+        LinearLayout rail = new LinearLayout(this);
+        rail.setOrientation(LinearLayout.VERTICAL);
+        rail.addView(navButton("\u25B2", v -> moveLine(-1)),
+                railLp());
+        rail.addView(navButton("\u25BC", v -> moveLine(1)),
+                railLp());
+        rail.addView(navButton("PgUp", v -> movePage(-1)),
+                railLp());
+        rail.addView(navButton("PgDn", v -> movePage(1)),
+                railLp());
+        rail.addView(navButton("Home", v -> moveHomeEnd(true)),
+                railLp());
+        rail.addView(navButton("End", v -> moveHomeEnd(false)),
+                railLp());
+        midRow.addView(rail, new LinearLayout.LayoutParams(dp(46),
+                LinearLayout.LayoutParams.MATCH_PARENT));
+        root.addView(midRow, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         body.setOnScrollChangeListener((v, sx, sy, ox, oy) ->
@@ -226,6 +252,80 @@ public class MainActivity extends Activity {
         root.addView(foot);
 
         setContentView(root);
+    }
+
+
+    private LinearLayout.LayoutParams railLp() {
+        return new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+    }
+
+    private Button navButton(String label,
+            View.OnClickListener onClick) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setTextSize(11);
+        b.setFocusable(false);
+        b.setFocusableInTouchMode(false);
+        b.setOnClickListener(onClick);
+        return b;
+    }
+
+    // ---- the navigation rail -------------------------------
+
+    /** One line up or down, holding the column where the
+     *  target line allows it. */
+    private void moveLine(int dir) {
+        Layout lay = body.getLayout();
+        if (lay == null) return;
+        int sel = dir < 0 ? body.getSelectionStart()
+                : body.getSelectionEnd();
+        int line = lay.getLineForOffset(sel);
+        int target = line + dir;
+        if (target < 0 || target >= lay.getLineCount()) return;
+        int col = sel - lay.getLineStart(line);
+        land(Math.min(lay.getLineStart(target) + col,
+                lay.getLineVisibleEnd(target)));
+    }
+
+    /** A screenful at a time: the same walk, a page long. */
+    private void movePage(int dir) {
+        Layout lay = body.getLayout();
+        if (lay == null) return;
+        int lineHeight = lay.getLineBottom(0) - lay.getLineTop(0);
+        int page = lineHeight > 0 ? Math.max(1,
+                (body.getHeight() - body.getPaddingTop()
+                        - body.getPaddingBottom()) / lineHeight)
+                : 10;
+        int sel = dir < 0 ? body.getSelectionStart()
+                : body.getSelectionEnd();
+        int line = lay.getLineForOffset(sel);
+        int target = line + dir * page;
+        if (target < 0) target = 0;
+        if (target >= lay.getLineCount()) {
+            target = lay.getLineCount() - 1;
+        }
+        int col = sel - lay.getLineStart(line);
+        land(Math.min(lay.getLineStart(target) + col,
+                lay.getLineVisibleEnd(target)));
+    }
+
+    /** Home and End, keyboard-true: the current line's two
+     *  edges. */
+    private void moveHomeEnd(boolean home) {
+        Layout lay = body.getLayout();
+        if (lay == null) return;
+        int line = lay.getLineForOffset(body.getSelectionStart());
+        land(home ? lay.getLineStart(line)
+                : lay.getLineVisibleEnd(line));
+    }
+
+    private void land(int off) {
+        int len = body.getText().length();
+        if (off < 0) off = 0;
+        if (off > len) off = len;
+        body.setSelection(off);
+        body.bringPointIntoView(off);
     }
 
     private Button barButton(String label,

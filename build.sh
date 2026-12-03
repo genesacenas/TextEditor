@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fleet build for TextEditor v1.2 (Door 1: plain text editor).
+# Fleet build for TextEditor v1.3 (v1.2 plus the navigation rail).
 # Pure framework, no library jars, plain build tools.
 # Pipeline: aapt2 -> javac -> d8 -> zipalign -> apksigner.
 # minSdk 29 / targetSdk 34, signed with the fleet debug key.
@@ -24,7 +24,7 @@ mkdir -p build/classes build/dex gen
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml \
   --min-sdk-version 29 --target-sdk-version 34 \
-  --version-code 6 --version-name 1.2 --java gen build/res.zip
+  --version-code 7 --version-name 1.3 --java gen build/res.zip
 javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d build/classes \
   $(find src gen -name '*.java')
 "$BT/d8" --min-api 29 --output build/dex --lib "$JAR" \
