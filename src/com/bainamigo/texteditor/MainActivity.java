@@ -76,6 +76,8 @@ public class MainActivity extends Activity {
     private TextView gutter;
     private EditText body;
 
+    private float textSp = 12f;
+
     private Uri docUri;
     private String docName;
     private boolean dirty;
@@ -96,6 +98,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        textSp = getSharedPreferences("view", MODE_PRIVATE)
+                .getFloat("textSp", 12f);
         buildUi();
         Intent in = getIntent();
         if (in != null && in.getData() != null) {
@@ -163,7 +167,7 @@ public class MainActivity extends Activity {
 
         gutter = new TextView(this);
         gutter.setText("1");
-        gutter.setTextSize(12);
+        gutter.setTextSize(textSp);
         gutter.setTypeface(Typeface.MONOSPACE);
         gutter.setTextColor(SUB);
         gutter.setGravity(Gravity.RIGHT);
@@ -174,7 +178,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT));
 
         body = new EditText(this);
-        body.setTextSize(12);
+        body.setTextSize(textSp);
         body.setTypeface(Typeface.MONOSPACE);
         body.setTextColor(INK);
         body.setGravity(Gravity.TOP);
@@ -213,7 +217,10 @@ public class MainActivity extends Activity {
                 railLp());
         rail.addView(navButton("End", v -> moveHomeEnd(false)),
                 railLp());
-        midRow.addView(rail, new LinearLayout.LayoutParams(dp(46),
+        rail.addView(navButton("A+", v -> zoom(1)), railLp());
+        rail.addView(navButton("A\u2212", v -> zoom(-1)),
+                railLp());
+        midRow.addView(rail, new LinearLayout.LayoutParams(dp(54),
                 LinearLayout.LayoutParams.MATCH_PARENT));
         root.addView(midRow, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -264,7 +271,9 @@ public class MainActivity extends Activity {
             View.OnClickListener onClick) {
         Button b = new Button(this);
         b.setText(label);
-        b.setTextSize(11);
+        b.setTextSize(10);
+        b.setSingleLine(true);
+        b.setPadding(dp(2), dp(4), dp(2), dp(4));
         b.setFocusable(false);
         b.setFocusableInTouchMode(false);
         b.setOnClickListener(onClick);
@@ -318,6 +327,26 @@ public class MainActivity extends Activity {
         int line = lay.getLineForOffset(body.getSelectionStart());
         land(home ? lay.getLineStart(line)
                 : lay.getLineVisibleEnd(line));
+    }
+
+
+    /** Zoom, the rail's view keys: A+ and A- walk the text
+     *  size two points at a time, 8 to 24. Body and gutter
+     *  move together — their metrics must match or the
+     *  numbers drift off the lines. The level is the user's
+     *  own setting and is kept across restarts. */
+    private void zoom(int dir) {
+        float next = textSp + dir * 2f;
+        if (next < 8f) next = 8f;
+        if (next > 24f) next = 24f;
+        if (next == textSp) return;
+        textSp = next;
+        body.setTextSize(textSp);
+        gutter.setTextSize(textSp);
+        getSharedPreferences("view", MODE_PRIVATE).edit()
+                .putFloat("textSp", textSp).apply();
+        land(body.getSelectionStart());
+        updateStatus();
     }
 
     private void land(int off) {
@@ -545,7 +574,9 @@ public class MainActivity extends Activity {
         String text = body.getText().toString();
         int lines = text.split("\n", -1).length;
         status.setText(lines + " lines · " + text.length()
-                + " chars" + (dirty ? " · edited" : ""));
+                + " chars" + (dirty ? " · edited" : "")
+                + (textSp != 12f ? " · " + (int) textSp + "sp"
+                        : ""));
     }
 
     private void showDoc() {
