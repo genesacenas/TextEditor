@@ -11,12 +11,18 @@ JAR="$SDK/platforms/android-34/android.jar"
 export PATH="$HOME/workspace/tooling/jdk-17.0.20.1+1/bin:$PATH"
 export LANG=C.UTF-8
 export _JAVA_OPTIONS=-Xmx1400m
-# Reuse the local key when it exists; on a fresh machine (including the
-# GitHub runner) mint a debug key instead of copying a local path that
-# does not exist there. The keystore never goes into the repo (.gitignore).
-if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+# Signing key. When KEYSTORE_PATH names a key file - the
+# GitHub runner decodes the repo's KEYSTORE_B64 secret and
+# passes its path - that fixed key signs, so every release
+# carries the same signature and installs over the last.
+# Otherwise a local debug key is reused or minted, as
+# before. The keystore never goes into the repo (.gitignore).
+KS=${KEYSTORE_PATH:-debug.keystore}
+KS_ALIAS=${KEY_ALIAS:-androiddebugkey}
+KS_PASS=${KEY_PASS:-android}
+if [ ! -f "$KS" ]; then
+  keytool -genkeypair -keystore "$KS" -storepass "$KS_PASS" -keypass "$KS_PASS" \
+    -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 fi
 rm -rf build gen
@@ -32,7 +38,7 @@ javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d build/classes \
 cp build/base.apk build/app.apk
 (cd build/dex && zip -q ../app.apk *.dex)
 "$BT/zipalign" -f 4 build/app.apk build/aligned.apk
-"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
-  --ks-key-alias androiddebugkey --key-pass pass:android \
+"$BT/apksigner" sign --ks "$KS" --ks-pass pass:"$KS_PASS" \
+  --ks-key-alias "$KS_ALIAS" --key-pass pass:"$KS_PASS" \
   --out texteditor.apk build/aligned.apk
 echo "Built texteditor.apk"

@@ -44,6 +44,18 @@ jobs:
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
           echo "Project folder: $DIR"
 
+      - name: Restore the fixed signing key (when the secret stands)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/texteditor-signing.keystore"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/texteditor-signing.keystore" >> "$GITHUB_ENV"
+            echo "Fixed signing key restored."
+          else
+            echo "No KEYSTORE_B64 secret - the build mints a local debug key, as before."
+          fi
+
       - name: Build APK (no Gradle)
         working-directory: ${{ steps.proj.outputs.dir }}
         run: |
