@@ -75,6 +75,9 @@ public class MainActivity extends Activity {
     private TextView status;
     private TextView gutter;
     private EditText body;
+    private LinearLayout rail;
+    private Button railBtn;
+    private boolean railOn = true;
 
     private float textSp = 12f;
 
@@ -100,6 +103,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         textSp = getSharedPreferences("view", MODE_PRIVATE)
                 .getFloat("textSp", 12f);
+        railOn = getSharedPreferences("view", MODE_PRIVATE)
+                .getBoolean("rail_on", true);
         buildUi();
         Intent in = getIntent();
         if (in != null && in.getData() != null) {
@@ -148,6 +153,11 @@ public class MainActivity extends Activity {
                 new LinearLayout.LayoutParams(0,
                         LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(barButton("Save As", v -> saveAsPicker()),
+                new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        railBtn = barButton(railOn ? "Rail: On" : "Rail: Off",
+                v -> toggleRail());
+        row.addView(railBtn,
                 new LinearLayout.LayoutParams(0,
                         LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(row);
@@ -203,7 +213,7 @@ public class MainActivity extends Activity {
         midRow.setOrientation(LinearLayout.HORIZONTAL);
         midRow.addView(hsv, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-        LinearLayout rail = new LinearLayout(this);
+        rail = new LinearLayout(this);
         rail.setOrientation(LinearLayout.VERTICAL);
         rail.addView(navButton("\u25B2", v -> moveLine(-1)),
                 railLp());
@@ -222,6 +232,7 @@ public class MainActivity extends Activity {
                 railLp());
         midRow.addView(rail, new LinearLayout.LayoutParams(dp(54),
                 LinearLayout.LayoutParams.MATCH_PARENT));
+        rail.setVisibility(railOn ? View.VISIBLE : View.GONE);
         root.addView(midRow, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -355,6 +366,25 @@ public class MainActivity extends Activity {
         if (off > len) off = len;
         body.setSelection(off);
         body.bringPointIntoView(off);
+    }
+
+    /** The rail's on/off switch, in the top bar where it
+     * stays reachable when the rail itself is hidden. The
+     * button wears the state, the choice persists with the
+     * zoom in the view prefs, and the witness speaks at the
+     * tap. The A+/A- zoom rides on the rail, so it hides
+     * and returns with it; the size itself is kept. */
+    private void toggleRail() {
+        railOn = !railOn;
+        getSharedPreferences("view", MODE_PRIVATE).edit()
+                .putBoolean("rail_on", railOn).apply();
+        rail.setVisibility(railOn ? View.VISIBLE : View.GONE);
+        railBtn.setText(railOn ? "Rail: On" : "Rail: Off");
+        witness(railOn
+                ? "navigation rail on - travel keys at the"
+                        + " right edge"
+                : "navigation rail off - the text takes the"
+                        + " full width");
     }
 
     private Button barButton(String label,
