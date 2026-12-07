@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
         } else {
             witness("new file — Open brings one in, typing"
                     + " starts one");
+            focusEditor();
         }
     }
 
@@ -578,6 +579,7 @@ public class MainActivity extends Activity {
         updateStatus();
         showDoc();
         witness("new file — typing starts one");
+        focusEditor();
     }
 
     @Override
@@ -594,6 +596,23 @@ public class MainActivity extends Activity {
                         (d, w) -> super.onBackPressed())
                 .setNegativeButton("Stay", null)
                 .show();
+    }
+
+    /** Puts the cursor in the editor and raises the keyboard.
+     *  The show is posted to the view's queue: asked before layout,
+     *  the system can drop it; asked after, it lands. */
+    private void focusEditor() {
+        body.requestFocus();
+        body.post(() -> {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager)
+                            getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(body,
+                        android.view.inputmethod.InputMethodManager
+                                .SHOW_IMPLICIT);
+            }
+        });
     }
 
     // ---- small pieces ----------------------------------------
