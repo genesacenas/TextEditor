@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.bainamigo.texteditor"
-    android:versionCode="11"
-    android:versionName="1.4.4">
+    android:versionCode="12"
+    android:versionName="1.5.0">
 
     <uses-sdk android:minSdkVersion="29"
         android:targetSdkVersion="34" />
@@ -17,9 +17,15 @@
         android:label="TextEditor"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
+        <!-- configChanges: rotating the phone or attaching a
+             keyboard must not restart the editor and cost the
+             standing text. adjustResize keeps the symbol bar
+             above the soft keyboard. -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

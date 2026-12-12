@@ -12,7 +12,18 @@ A plain-text editor for Android, built for coding on the phone itself. What you 
 ## Features
 
 * **Plain text, byte for byte** — Save writes exactly what is on the screen as UTF-8. Nothing added, nothing trimmed, no formatting ever written into the file
-* **Live syntax colors** — code mode (keywords, strings, numbers, comments) and XML/HTML mode (tags, attributes, values), painted on the face only, refreshing as you type
+* **Live syntax colors** — Java, Kotlin, C/C++/C#, JavaScript/TypeScript, JSON, Python, Go, Rust, Shell, SQL, XML/HTML, CSS and config/YAML (picked by file name or `#!` line; changeable in More). Painted on the face only, refreshing as you type
+* **Auto-indent** — Enter keeps the indent of the line above, goes one level deeper after `{ ( [` (and `:` in Python/YAML), and Enter between `{` and `}` opens the body in the middle; a typed `}` steps back one level
+* **Auto-close brackets and quotes** — `( [ { " '` close themselves, typing the closer steps over it, backspace on an empty pair removes both
+* **Undo / Redo** — typing a word is one step; auto-indent and auto-close belong to the key that caused them
+* **Find and replace** — live match marks, next/previous with wrap-around, case switch, regular expressions (with `$1` groups), Replace and Replace All (one Undo brings them back)
+* **Symbol bar** — Tab, UnTab, Undo, Redo, Find, Go to, More and the symbols a phone keyboard hides (`{ } ( ) [ ] ; : " ' < > = / \\ | & ! _ - + * # $ % @`), above the keyboard, never stealing focus
+* **Line tools (More)** — comment/uncomment (per language), indent/outdent, duplicate, delete, move line up/down, go to line
+* **Bracket matching and current-line band** — the partner of the bracket at the caret lights up; the line you are on is tinted
+* **Line:column status** — `Ln 12, Col 5` beside the totals
+* **Dark theme**, Tab size (2 / 4 / 8 / tab character), and switches for auto-indent, auto-close and the line band — all remembered
+* **Draft recovery** — if Android ends the app while you are away in Termux, your unsaved text is offered back on the next start (the file itself is only ever written by Save)
+* **Hardware keyboard** — Ctrl+S / O / F / G / Z / Y / D / `/`, Tab and Shift+Tab
 * **Line-number gutter** — counts lines as you edit and follows the scroll, in step with the text at every zoom level
 * **Navigation rail** — ▲ ▼ PgUp PgDn Home End along the right edge of the code face, with keyboard-true movement; the rail never steals focus, so the keyboard stays up
 * **Zoom** — A+ / A− steps the text from 8sp to 24sp; body and gutter grow together, and the level is remembered across restarts
@@ -31,6 +42,8 @@ A plain-text editor for Android, built for coding on the phone itself. What you 
 5. **Save** writes the file back exactly as shown; **Save As** writes it under a new name or place. If you try to leave with unsaved changes, the app asks first.
 
 Files up to 2 MB open; larger files are refused with a message rather than loaded halfway.
+
+Opening or starting a new file while there are unsaved edits asks first.
 
 ## Requirements
 
@@ -85,6 +98,7 @@ Please keep the save law intact: display formatting belongs on the face, never i
 
 ## Version History
 
+* **1.5** — Programmer's editor: auto-indent, auto-close, undo/redo, find & replace, symbol bar, comment toggle and line tools, bracket matching, 14 languages, dark theme, Ln/Col status, draft recovery, hardware-keyboard shortcuts; survives rotation
 * **1.4** — Zoom: A+ / A−, 8–24sp, gutter in step, level remembered
 * **1.3** — Navigation rail: ▲ ▼ PgUp PgDn Home End
 * **1.2** — XML/HTML color mode
