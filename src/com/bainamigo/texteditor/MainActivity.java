@@ -33,6 +33,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -390,6 +391,7 @@ public class MainActivity extends Activity {
     private Button railBtn;
     private HorizontalScrollView symScroll;
     private HorizontalScrollView symScroll2;
+    private GridLayout symGrid;
     private LinearLayout findBar;
     private EditText findField;
     private EditText replaceField;
@@ -756,6 +758,9 @@ public class MainActivity extends Activity {
         symScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout sym = new LinearLayout(this);
         sym.setOrientation(LinearLayout.HORIZONTAL);
+        sym.addView(symButton("SYM", true, v -> symGrid.setVisibility(
+                symGrid.getVisibility() == View.VISIBLE
+                        ? View.GONE : View.VISIBLE)));
         sym.addView(symButton("Tab", true, v -> indentSel(false)));
         sym.addView(symButton("UnTab", true, v -> indentSel(true)));
         sym.addView(symButton("Undo", true, v -> undo()));
@@ -795,6 +800,30 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        // SYM grid: every special character and operator pair
+        // visible at once, no scrolling. Hidden until SYM.
+        symGrid = new GridLayout(this);
+        symGrid.setColumnCount(8);
+        symGrid.setVisibility(View.GONE);
+        String[] all = {"{", "}", "(", ")", "[", "]", ";", ":",
+                "\"", "'", "`", "<", ">", "=", "/", "\\", "|", "&",
+                "!", "?", "~", "^", "_", "-", "+", "*", "#", "$",
+                "%", "@", ",", ".", "->", "=>", "!=", "==", ">=",
+                "<=", "&&", "||", "++", "--", "+=", "-=", "*=",
+                "/=", "%=", "<<", ">>", "//", "/*", "*/", "/**",
+                "::", "...", "?:", "${", "#!", "\\n", "\\t"};
+        for (final String s : all) {
+            Button gb = symButton(s, false, v -> typeText(s));
+            GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+            glp.width = 0;
+            glp.height = GridLayout.LayoutParams.WRAP_CONTENT;
+            glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            symGrid.addView(gb, glp);
+        }
+        root.addView(symGrid, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
         status = new TextView(this);
         status.setText("Ln 1, Col 1 · 1 lines · 0 chars");
         status.setTextSize(12);
@@ -821,6 +850,7 @@ public class MainActivity extends Activity {
         findBar.setBackgroundColor(cBar);
         symScroll.setBackgroundColor(cBar);
         symScroll2.setBackgroundColor(cBar);
+        symGrid.setBackgroundColor(cBar);
         findField.setTextColor(cInk);
         findField.setHintTextColor(cSub);
         replaceField.setTextColor(cInk);
