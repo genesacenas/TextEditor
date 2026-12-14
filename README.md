@@ -8,6 +8,7 @@ A plain-text editor for Android, built for coding on the phone itself. What you 
 
 ![TextEditor window](Text%20Editor%20Window.jpg)
 ![TextEditor window 2](Text%20Editor%20Window%202.jpg)
+![SYM grid — every special character visible at once](docs/texteditor-sym-grid.jpg)
 
 ## Features
 
@@ -17,7 +18,7 @@ A plain-text editor for Android, built for coding on the phone itself. What you 
 * **Auto-close brackets and quotes** — `( [ { " '` close themselves, typing the closer steps over it, backspace on an empty pair removes both
 * **Undo / Redo** — typing a word is one step; auto-indent and auto-close belong to the key that caused them
 * **Find and replace** — live match marks, next/previous with wrap-around, case switch, regular expressions (with `$1` groups), Replace and Replace All (one Undo brings them back)
-* **Symbol bar** — Tab, UnTab, Undo, Redo, Find, Go to, More and the symbols a phone keyboard hides (`{ } ( ) [ ] ; : " ' < > = / \\ | & ! _ - + * # $ % @`), above the keyboard, never stealing focus
+* **Complete symbol deck** — a phone keyboard hides the characters a programmer needs, so the editor carries them itself. **SYM** (first in the action row, thumb-first) opens a grid with **every ASCII punctuation mark and every operator pair visible at once** — `{ } ( ) [ ] ; : " ' \` < > = / \\ | & ! ? ~ ^ _ - + * # $ % @ , .` plus `-> => != == >= <= && || ++ -- += -= *= /= %= << >> // /* */ /** :: ... ?: ${ #! \\n \\t` — one tap inserts at the caret, no scrolling, no keyboard layers. Two scroll rows ride above the keyboard for quick reaches while typing: actions (SYM, Tab, UnTab, Undo, Redo, Find, Go to, More) and operators. None of the buttons ever steals focus, so the keyboard stays up
 * **Line tools (More)** — comment/uncomment (per language), indent/outdent, duplicate, delete, move line up/down, go to line
 * **Bracket matching and current-line band** — the partner of the bracket at the caret lights up; the line you are on is tinted
 * **Line:column status** — `Ln 12, Col 5` beside the totals
@@ -37,13 +38,18 @@ A plain-text editor for Android, built for coding on the phone itself. What you 
 
 1. **New** starts a blank file; **Open** picks an existing one through the system picker; or open any text file from another app and choose **TextEditor** in the "Open with" chooser.
 2. Type. The gutter counts, the colors paint, and the status line keeps count of lines and characters.
-3. Use the **rail** to move: arrows one line at a time, PgUp/PgDn a screenful, Home/End to the edges of the current line.
-4. **A+ / A−** at the foot of the rail sets the text size to your eyes; it stays set next time you open the app.
-5. **Save** writes the file back exactly as shown; **Save As** writes it under a new name or place. If you try to leave with unsaved changes, the app asks first.
+3. Tap **SYM** for the full symbol grid — every special character and operator pair, visible at once. Tap SYM again to fold it away.
+4. Use the **rail** to move: arrows one line at a time, PgUp/PgDn a screenful, Home/End to the edges of the current line.
+5. **A+ / A−** at the foot of the rail sets the text size to your eyes; it stays set next time you open the app.
+6. **Save** writes the file back exactly as shown; **Save As** writes it under a new name or place. If you try to leave with unsaved changes, the app asks first.
 
 Files up to 2 MB open; larger files are refused with a message rather than loaded halfway.
 
 Opening or starting a new file while there are unsaved edits asks first.
+
+## Download
+
+Signed releases are published on the [Releases page](../../releases) — install the newest `texteditor-vX.Y.Z.apk` over the old one; same signing key, higher version code, your drafts and settings stay.
 
 ## Requirements
 
@@ -69,6 +75,8 @@ The same road runs on GitHub Actions (`.github/workflows/build.yml`): every push
 TextEditor/
 ├── AndroidManifest.xml
 ├── build.sh
+├── docs/
+│   └── texteditor-sym-grid.jpg  # the SYM grid, device-proven
 ├── res/
 │   └── drawable/
 │       └── ic_launcher.xml
