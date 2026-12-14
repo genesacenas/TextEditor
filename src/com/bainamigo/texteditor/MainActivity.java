@@ -389,6 +389,7 @@ public class MainActivity extends Activity {
     private LinearLayout rail;
     private Button railBtn;
     private HorizontalScrollView symScroll;
+    private HorizontalScrollView symScroll2;
     private LinearLayout findBar;
     private EditText findField;
     private EditText replaceField;
@@ -763,14 +764,34 @@ public class MainActivity extends Activity {
         sym.addView(symButton("Go to", true,
                 v -> gotoLinePrompt()));
         sym.addView(symButton("More", true, v -> showMore()));
+        // Row 1: every ASCII punctuation mark, complete.
         String[] syms = {"{", "}", "(", ")", "[", "]", ";", ":",
-                "\"", "'", "<", ">", "=", "/", "\\", "|", "&", "!",
-                "_", "-", "+", "*", "#", "$", "%", "@", ",", "."};
+                "\"", "'", "`", "<", ">", "=", "/", "\\", "|", "&",
+                "!", "?", "~", "^", "_", "-", "+", "*", "#", "$",
+                "%", "@", ",", "."};
         for (final String s : syms) {
             sym.addView(symButton(s, false, v -> typeText(s)));
         }
         symScroll.addView(sym);
         root.addView(symScroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        // Row 2: the operator pairs and comment marks a
+        // programmer reaches for, one tap each.
+        symScroll2 = new HorizontalScrollView(this);
+        symScroll2.setHorizontalScrollBarEnabled(false);
+        LinearLayout sym2 = new LinearLayout(this);
+        sym2.setOrientation(LinearLayout.HORIZONTAL);
+        String[] ops = {"->", "=>", "!=", "==", ">=", "<=", "&&",
+                "||", "++", "--", "+=", "-=", "*=", "/=", "%=",
+                "<<", ">>", "//", "/*", "*/", "/**", "::", "...",
+                "?:", "${", "#!", "\\n", "\\t"};
+        for (final String s : ops) {
+            sym2.addView(symButton(s, false, v -> typeText(s)));
+        }
+        symScroll2.addView(sym2);
+        root.addView(symScroll2, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -799,6 +820,7 @@ public class MainActivity extends Activity {
         body.setTextColor(cInk);
         findBar.setBackgroundColor(cBar);
         symScroll.setBackgroundColor(cBar);
+        symScroll2.setBackgroundColor(cBar);
         findField.setTextColor(cInk);
         findField.setHintTextColor(cSub);
         replaceField.setTextColor(cInk);

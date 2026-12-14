@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fleet build for TextEditor v1.5.0 (programmer's editor: auto-indent,
+# Fleet build for TextEditor v1.6.0 (programmer's editor: auto-indent,
 # undo/redo, find & replace, symbol bar, comment toggle, dark theme).
 # Pure framework, no library jars, plain build tools.
 # Pipeline: aapt2 -> javac -> d8 -> zipalign -> apksigner.
@@ -31,7 +31,7 @@ mkdir -p build/classes build/dex gen
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml \
   --min-sdk-version 29 --target-sdk-version 34 \
-  --version-code 12 --version-name 1.5.0 --java gen build/res.zip
+  --version-code 13 --version-name 1.6.0 --java gen build/res.zip
 javac -encoding UTF-8 -source 8 -target 8 -classpath "$JAR" -d build/classes \
   $(find src gen -name '*.java')
 "$BT/d8" --min-api 29 --output build/dex --lib "$JAR" \

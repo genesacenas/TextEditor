@@ -98,6 +98,7 @@ Please keep the save law intact: display formatting belongs on the face, never i
 
 ## Version History
 
+* **1.6.0** — Complete symbol deck: every ASCII punctuation mark in row 1, operator pairs and comment marks in row 2, one tap each
 * **1.5** — Programmer's editor: auto-indent, auto-close, undo/redo, find & replace, symbol bar, comment toggle and line tools, bracket matching, 14 languages, dark theme, Ln/Col status, draft recovery, hardware-keyboard shortcuts; survives rotation
 * **1.4** — Zoom: A+ / A−, 8–24sp, gutter in step, level remembered
 * **1.3** — Navigation rail: ▲ ▼ PgUp PgDn Home End
